@@ -25,7 +25,7 @@ SECRET_KEY = 'django-insecure-b2*eoe^_al=a9p!i*h1%1iyuah52!1-(*%sv9ez9+2l%1zp763
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['127.0.0.1', 'localhost', 'gpuserver']
+ALLOWED_HOSTS = ['127.0.0.1', 'localhost', 'gpuserver', 'patriotyk-homographs.hf.space']
 
 
 # Application definition
