@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if unstressed_word %}Омограф: {{ unstressed_word }}{% else %}Роботу завершено!{% endif %} | Редактор Омографів</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0b0f19 0%, #111827 50%, #1e1b4b 100%);
+            --card-bg: rgba(17, 24, 39, 0.7);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+            --text-muted: #6b7280;
+            --accent-primary: #6366f1;
+            --accent-secondary: #8b5cf6;
+            --accent-gradient: linear-gradient(135deg, #6366f1, #8b5cf6);
+            --accent-hover: linear-gradient(135deg, #4f46e5, #7c3aed);
+            --success-color: #10b981;
+            --badge-bg: rgba(99, 102, 241, 0.15);
+            --badge-border: rgba(99, 102, 241, 0.3);
+            
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            padding: 2rem 1rem;
+            overflow-y: auto;
+        }
+
+        header {
+            margin-bottom: 2rem;
+            width: 100%;
+            max-width: 800px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .logout-btn {
+            background: none;
+            border: none;
+            color: #fca5a5;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.875rem;
+            font-weight: 500;
+            text-decoration: underline;
+            transition: var(--transition);
+            padding: 0;
+        }
+
+        .logout-btn:hover {
+            color: #ef4444;
+        }
+
+        .logo {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            display: inline-block;
+        }
+
+        main {
+            width: 100%;
+            max-width: 800px;
+        }
+
+        /* Glass Card wrapper */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-lg);
+            padding: 2.5rem;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .unstressed-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 3rem;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 2.5rem;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .variant-container {
+            margin-bottom: 2.5rem;
+            padding-bottom: 2.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .variant-container:last-of-type {
+            border-bottom: none;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .variant-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .search-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.4rem 0.8rem;
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.25);
+            color: #a5b4fc;
+            border-radius: var(--radius-sm);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 600;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .search-link:hover {
+            background: rgba(99, 102, 241, 0.2);
+            border-color: rgba(99, 102, 241, 0.5);
+            color: #ffffff;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 10px rgba(99, 102, 241, 0.15);
+        }
+
+        .search-link:active {
+            transform: translateY(0);
+        }
+
+        .search-icon-svg {
+            stroke: currentColor;
+            display: inline-block;
+            vertical-align: middle;
+        }
+
+        .stressed-word {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .meta-badge {
+            font-size: 0.75rem;
+            font-weight: 500;
+            padding: 0.25rem 0.75rem;
+            background: var(--badge-bg);
+            border: 1px solid var(--badge-border);
+            color: #a5b4fc;
+            border-radius: 100px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-bottom: 1.25rem;
+        }
+
+        label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .textarea-input {
+            width: 100%;
+            min-height: 110px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-md);
+            padding: 1rem;
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            resize: vertical;
+            transition: var(--transition);
+        }
+
+        .textarea-input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+            background: rgba(15, 23, 42, 0.8);
+        }
+
+        .frequency-label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        /* Pill Group for Radios */
+        .pill-group {
+            display: flex;
+            background: rgba(15, 23, 42, 0.5);
+            padding: 0.25rem;
+            border-radius: var(--radius-md);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            max-width: 450px;
+        }
+
+        .pill-item {
+            flex: 1;
+            position: relative;
+            text-align: center;
+        }
+
+        .pill-item input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .pill-item label {
+            display: block;
+            padding: 0.6rem 1rem;
+            border-radius: calc(var(--radius-md) - 2px);
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            cursor: pointer;
+            user-select: none;
+            transition: var(--transition);
+        }
+
+        .pill-item input[type="radio"]:checked + label {
+            background: var(--accent-gradient);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .pill-item:hover label:not(input[type="radio"]:checked + label) {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .submit-btn {
+            display: block;
+            width: 100%;
+            background: var(--accent-gradient);
+            color: #ffffff;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.125rem;
+            font-weight: 600;
+            border: 1px solid transparent;
+            padding: 1.1rem;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(99, 102, 241, 0.4);
+            transition: var(--transition);
+            text-align: center;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(99, 102, 241, 0.5);
+            background: var(--accent-hover);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .skip-btn {
+            display: block;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.125rem;
+            font-weight: 600;
+            padding: 1.1rem;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+        }
+
+        .skip-btn:hover {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+            border-color: rgba(239, 68, 68, 0.4);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.15);
+        }
+
+        .skip-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Validation error styles */
+        form.was-validated .pill-group:has(input[type="radio"]:invalid) {
+            border-color: #ef4444;
+            box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.25);
+            background: rgba(239, 68, 68, 0.03);
+        }
+
+        form.was-validated .textarea-input:invalid {
+            border-color: #ef4444;
+            box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.25);
+            background: rgba(239, 68, 68, 0.03);
+        }
+
+        form.was-validated .variant-container:has(input[type="radio"]:invalid) .frequency-label {
+            color: #fca5a5;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            margin-bottom: 2.5rem;
+            width: 100%;
+        }
+
+        .progress-text {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .progress-bar-wrapper {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 100px;
+            height: 8px;
+            overflow: hidden;
+            width: 100%;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--accent-gradient);
+            border-radius: 100px;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Dialog styles */
+        .dialog-container {
+            text-align: center;
+            animation: fadeIn 0.4s ease-out;
+            padding: 1rem 0;
+        }
+
+        .dialog-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: #ffffff;
+            line-height: 1.3;
+        }
+
+        .input-number {
+            width: 100%;
+            max-width: 200px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-md);
+            padding: 0.85rem 1rem;
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            font-size: 1.25rem;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            transition: var(--transition);
+        }
+
+        .input-number:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+            background: rgba(15, 23, 42, 0.8);
+        }
+
+        /* Success Screen */
+        .success-screen {
+            text-align: center;
+            padding: 3rem 1.5rem;
+        }
+
+        .success-icon {
+            font-size: 4rem;
+            color: var(--success-color);
+            margin-bottom: 1.5rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .success-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.25rem;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 1rem;
+        }
+
+        .success-text {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            max-width: 500px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* Footer */
+        footer {
+            margin-top: 3rem;
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">Homographs DB Editor</div>
+        <div class="user-info">
+            <span>Вітаємо, <strong>{{ user.username }}</strong></span>
+            <form action="{% url 'logout' %}" method="post" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="logout-btn">Вийти</button>
+            </form>
+        </div>
+    </header>
+
+    <main>
+        <div class="card">
+            {% if show_assignment_dialog %}
+                <div class="dialog-container">
+                    {% if total_assigned > 0 %}
+                        <div class="success-icon" style="font-size: 3rem; margin-bottom: 1rem;">✓</div>
+                        <h2 class="success-title" style="font-size: 1.5rem; margin-bottom: 0.5rem;">Чудова робота!</h2>
+                        <p class="success-text" style="font-size: 0.95rem; margin-bottom: 2rem;">Ти успішно опрацював попередню пачку омографів ({{ processed_count }} з {{ total_assigned }}).</p>
+                    {% endif %}
+                    
+                    <h1 class="dialog-title">Скільки ти зможеш обробити омографів сьогодні?</h1>
+                    <form method="post" action="{% url 'assign_batch' %}">
+                        {% csrf_token %}
+                        <div>
+                            <input type="number" name="count" class="input-number" min="1" max="500" value="10" required>
+                        </div>
+                        <button type="submit" class="submit-btn" style="max-width: 280px; margin: 1.5rem auto 0 auto;">Отримати омографи</button>
+                    </form>
+                </div>
+            {% elif unstressed_word %}
+                <!-- Progress bar and indicator -->
+                <div class="progress-container">
+                    <div class="progress-text">
+                        <span>Прогрес виконання</span>
+                        <span>Оброблено {{ processed_count }} з {{ total_assigned }}</span>
+                    </div>
+                    <div class="progress-bar-wrapper">
+                        <div id="progressBar" class="progress-bar"></div>
+                    </div>
+                </div>
+                <script>
+                    document.getElementById('progressBar').style.width = '{{ progress_percentage }}%';
+                </script>
+
+                <h1 class="unstressed-title">{{ unstressed_word }}</h1>
+                
+                <form method="post" action="{% url 'index' %}">
+                    {% csrf_token %}
+                    
+                    {% for item in group_items %}
+                        <div class="variant-container">
+                            <div class="variant-header">
+                                <h2 class="stressed-word">{{ item.word }}</h2>
+                                <a href="https://slovnyk.me/search?term={{ item.word }}" target="_blank" rel="noopener noreferrer" class="search-link" title="Шукати дефініцію на slovnyk.me">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="search-icon-svg">
+                                        <circle cx="11" cy="11" r="8"></circle>
+                                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                                    </svg>
+                                    <span>Шукати</span>
+                                </a>
+                            </div>
+                            
+                            <!-- Hidden identifier -->
+                            <input type="hidden" name="ids" value="{{ item.id }}">
+                            
+                            <div class="form-group">
+                                <label for="def_{{ item.id }}">Опис (дефініція)</label>
+                                <textarea 
+                                    id="def_{{ item.id }}" 
+                                    name="definition_{{ item.id }}" 
+                                    class="textarea-input"
+                                    placeholder="Введіть опис омографа..."
+                                    required
+                                >{{ item.prefilled_definition }}</textarea>
+                            </div>
+                            
+                            <div style="margin-bottom: 1rem;">
+                                <span class="frequency-label">Пріоритет</span>
+                                <div class="pill-group">
+                                    <div class="pill-item">
+                                        <input 
+                                            type="radio" 
+                                            id="priority_0_{{ item.id }}" 
+                                            name="priority_{{ item.id }}" 
+                                            value="0"
+                                            {% if item.priority == 0 %}checked{% endif %}
+                                            required
+                                        >
+                                        <label for="priority_0_{{ item.id }}">видалити</label>
+                                    </div>
+                                    <div class="pill-item">
+                                        <input 
+                                            type="radio" 
+                                            id="priority_1_{{ item.id }}" 
+                                            name="priority_{{ item.id }}" 
+                                            value="1"
+                                            {% if item.priority == 1 %}checked{% endif %}
+                                            required
+                                        >
+                                        <label for="priority_1_{{ item.id }}">1</label>
+                                    </div>
+                                    <div class="pill-item">
+                                        <input 
+                                            type="radio" 
+                                            id="priority_2_{{ item.id }}" 
+                                            name="priority_{{ item.id }}" 
+                                            value="2"
+                                            {% if item.priority == 2 %}checked{% endif %}
+                                            required
+                                        >
+                                        <label for="priority_2_{{ item.id }}">2</label>
+                                    </div>
+                                    <div class="pill-item">
+                                        <input 
+                                            type="radio" 
+                                            id="priority_3_{{ item.id }}" 
+                                            name="priority_{{ item.id }}" 
+                                            value="3"
+                                            {% if item.priority == 3 %}checked{% endif %}
+                                            required
+                                        >
+                                        <label for="priority_3_{{ item.id }}">3</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                    
+                    <div class="btn-group">
+                        <button type="submit" name="action" value="skip" class="skip-btn" formnovalidate>Пропустити</button>
+                        <button type="submit" name="action" value="save" class="submit-btn" onclick="this.form.classList.add('was-validated')">Зберегти та продовжити</button>
+                    </div>
+                </form>
+            {% else %}
+                <div class="success-screen">
+                    <div class="success-icon">✓</div>
+                    <h2 class="success-title">Вітаємо!</h2>
+                    <p class="success-text">Всі омографи успішно опрацьовані. В базі даних немає більше слів без визначеного поля <code>word_unstressed</code>.</p>
+                </div>
+            {% endif %}
+        </div>
+    </main>
+
+    <footer>
+        &copy; 2026 Редактор Омографів. Розроблено для роботи з SQLite базою даних.
+    </footer>
+</body>
+</html>
