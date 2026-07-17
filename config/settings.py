@@ -70,7 +70,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'config.middleware.FixForwardedHostMiddleware',
-    #'config.middleware.DebugHeadersMiddleware',
+    'config.middleware.DebugHeadersMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',

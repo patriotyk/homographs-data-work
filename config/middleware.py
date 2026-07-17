@@ -35,4 +35,12 @@ class FixForwardedHostMiddleware:
                     request.META[header] = cleaned
                     print(f"Cleaned {header} from '{value}' to '{cleaned}'")
         
+        # Also clean HTTP_X_FORWARDED_PROTO if it contains a comma-separated list
+        if 'HTTP_X_FORWARDED_PROTO' in request.META:
+            value = request.META['HTTP_X_FORWARDED_PROTO']
+            if ',' in value:
+                cleaned = value.split(',')[0].strip()
+                request.META['HTTP_X_FORWARDED_PROTO'] = cleaned
+                print(f"Cleaned HTTP_X_FORWARDED_PROTO from '{value}' to '{cleaned}'")
+        
         return self.get_response(request)
