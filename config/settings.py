@@ -23,9 +23,11 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-b2*eoe^_al=a9p!i*h1%1iyuah52!1-(*%sv9ez9+2l%1zp763'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = True if not os.environ.get('SPACE_HOST') else False
 
-ALLOWED_HOSTS = ['127.0.0.1', 'localhost', 'gpuserver', 'patriotyk-homographs.hf.space']
+ALLOWED_HOSTS = ['127.0.0.1', 'localhost', 'gpuserver']
+if SPACE_HOST:=os.environ.get('SPACE_HOST'):
+   ALLOWED_HOSTS.append(SPACE_HOST)
 
 
 # Application definition
