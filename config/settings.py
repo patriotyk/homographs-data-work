@@ -27,6 +27,19 @@ DEBUG = True if not os.environ.get('SPACE_HOST') else False
 
 ALLOWED_HOSTS = ['127.0.0.1', 'localhost', 'gpuserver', 'homodb.patriotyk.name']
 
+# Hugging Face Spaces reverse proxy settings to resolve CSRF issues
+SPACE_HOST = os.environ.get('SPACE_HOST')
+if SPACE_HOST:
+    # CSRF trusted origins for Hugging Face Spaces
+    CSRF_TRUSTED_ORIGINS = [
+        f'https://homodb.patriotyk.name',
+    ]
+    
+    # Let Django know it's behind a proxy terminating SSL
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    USE_X_FORWARDED_HOST = True
+
+
 
 
 # Application definition
