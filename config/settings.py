@@ -23,7 +23,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-b2*eoe^_al=a9p!i*h1%1iyuah52!1-(*%sv9ez9+2l%1zp763'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True if not os.environ.get('SPACE_HOST') else False
+#DEBUG = True if not os.environ.get('SPACE_HOST') else False
+DEBUG = True
 
 ALLOWED_HOSTS = ['127.0.0.1', 'localhost', 'gpuserver', 'homodb.patriotyk.name']
 
@@ -70,7 +71,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'config.middleware.FixForwardedHostMiddleware',
-    #'config.middleware.DebugHeadersMiddleware',
+    'config.middleware.DebugHeadersMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -170,4 +171,26 @@ SECURE_CROSS_ORIGIN_OPENER_POLICY = 'same-origin'
 LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'index'
 LOGOUT_REDIRECT_URL = 'login'
+
+# Logging configuration to output CSRF errors to stdout
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {
+        'console': {
+            'class': 'logging.StreamHandler',
+        },
+    },
+    'root': {
+        'handlers': ['console'],
+        'level': 'WARNING',
+    },
+    'loggers': {
+        'django.security.csrf': {
+            'handlers': ['console'],
+            'level': 'DEBUG',
+            'propagate': False,
+        },
+    },
+}
 

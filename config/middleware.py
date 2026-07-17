@@ -14,6 +14,7 @@ class DebugHeadersMiddleware:
         print(f"META HTTP_X_FORWARDED_PROTO: {request.META.get('HTTP_X_FORWARDED_PROTO')}", flush=True)
         print(f"META HTTP_ORIGIN: {request.META.get('HTTP_ORIGIN')}", flush=True)
         print(f"META HTTP_REFERER: {request.META.get('HTTP_REFERER')}", flush=True)
+        print(f"COOKIES: {request.COOKIES}", flush=True)
         print("----------------------------", flush=True)
         
         response = self.get_response(request)
