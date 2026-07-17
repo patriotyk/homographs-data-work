@@ -30,10 +30,17 @@ ALLOWED_HOSTS = ['127.0.0.1', 'localhost', 'gpuserver', 'homodb.patriotyk.name']
 # Hugging Face Spaces reverse proxy settings to resolve CSRF issues
 SPACE_HOST = os.environ.get('SPACE_HOST')
 if SPACE_HOST:
+    # SPACE_HOST may contain multiple domains separated by a comma (e.g. custom domain + space domain)
+    hosts = [h.strip() for h in SPACE_HOST.split(',') if h.strip()]
+    for host in hosts:
+        if host not in ALLOWED_HOSTS:
+            ALLOWED_HOSTS.append(host)
+    if '.hf.space' not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append('.hf.space')
+    
     # CSRF trusted origins for Hugging Face Spaces
-    CSRF_TRUSTED_ORIGINS = [
-        f'https://homodb.patriotyk.name',
-    ]
+    CSRF_TRUSTED_ORIGINS = [f'https://{host}' for host in hosts]
+    CSRF_TRUSTED_ORIGINS.append('https://*.hf.space')
     
     # Let Django know it's behind a proxy terminating SSL
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
@@ -55,6 +62,8 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    'config.middleware.FixForwardedHostMiddleware',
+    'config.middleware.DebugHeadersMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
