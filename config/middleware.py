@@ -34,19 +34,14 @@ class FixForwardedHostMiddleware:
                     # Clean it by taking the first host in the list (or last, let's log and see, but usually the first one is the client host)
                     cleaned = value.split(',')[0].strip()
                     request.META[header] = cleaned
-                    print(f"Cleaned {header} from '{value}' to '{cleaned}'", flush=True)
-        
-        # If the request came via HTTPS (indicated by Origin or Referer) but X-Forwarded-Proto is missing,
-        # force HTTP_X_FORWARDED_PROTO to 'https' so Django knows the connection is secure.
-        origin = request.META.get('HTTP_ORIGIN', '')
-        referer = request.META.get('HTTP_REFERER', '')
-        is_https = origin.startswith('https://') or referer.startswith('https://')
-        
-        proto = request.META.get('HTTP_X_FORWARDED_PROTO')
-        if not proto and is_https:
+        # If running on Hugging Face Spaces, force HTTPS scheme because all external traffic is HTTPS.
+        import os
+        if os.environ.get('SPACE_HOST'):
             request.META['HTTP_X_FORWARDED_PROTO'] = 'https'
-            print("Forced HTTP_X_FORWARDED_PROTO to 'https' based on Origin/Referer", flush=True)
-        elif proto and ',' in proto:
+        
+        # Clean HTTP_X_FORWARDED_PROTO if it contains a comma-separated list
+        proto = request.META.get('HTTP_X_FORWARDED_PROTO')
+        if proto and ',' in proto:
             cleaned = proto.split(',')[0].strip()
             request.META['HTTP_X_FORWARDED_PROTO'] = cleaned
             print(f"Cleaned HTTP_X_FORWARDED_PROTO from '{proto}' to '{cleaned}'", flush=True)
