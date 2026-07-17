@@ -42,6 +42,13 @@ if SPACE_HOST:
     CSRF_TRUSTED_ORIGINS = [f'https://{host}' for host in hosts]
     CSRF_TRUSTED_ORIGINS.append('https://*.hf.space')
     
+    # Add custom domains from ALLOWED_HOSTS to trusted CSRF origins
+    for host in ALLOWED_HOSTS:
+        if host not in ['127.0.0.1', 'localhost', 'gpuserver'] and not host.startswith('.'):
+            origin = f'https://{host}'
+            if origin not in CSRF_TRUSTED_ORIGINS:
+                CSRF_TRUSTED_ORIGINS.append(origin)
+    
     # Let Django know it's behind a proxy terminating SSL
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
     USE_X_FORWARDED_HOST = True
