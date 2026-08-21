@@ -10,6 +10,7 @@ class Homograph(models.Model):
     comment = models.TextField(blank=True, null=True)
     definition = models.TextField(blank=True, null=True)
     word_unstressed = models.CharField(max_length=255, blank=True, null=True)
+    last_edited = models.DateTimeField(auto_now=True)
     priority = models.IntegerField(
         choices=[
             (0, 'видалити'),

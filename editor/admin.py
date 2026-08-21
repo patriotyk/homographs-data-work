@@ -3,8 +3,8 @@ from .models import Homograph, SkippedHomograph
 
 @admin.register(Homograph)
 class HomographAdmin(admin.ModelAdmin):
-    list_display = ('word', 'assigned_to', 'priority')
-    list_filter = ('assigned_to', 'priority')
+    list_display = ('word', 'assigned_to', 'priority', 'last_edited')
+    list_filter = ('assigned_to', 'priority', 'last_edited')
     search_fields = ('word',)
 
 
